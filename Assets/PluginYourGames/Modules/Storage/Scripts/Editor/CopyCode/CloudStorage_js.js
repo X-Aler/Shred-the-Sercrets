@@ -36,6 +36,8 @@ async function LoadCloud(reload = false) {
     try {
         if (ysdk == null)
             throw new Error('Yandex Games SDK is not initialized');
+        if (reload && !player)
+            await InitPlayer();
         const data = await player.getData(["saves"]);
         result = data.saves ? JSON.stringify(data.saves) : NO_DATA;
         success = true;

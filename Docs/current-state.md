@@ -7,5 +7,5 @@
 - Earnings and purchases save the balance and upgrades together. A local copy covers reloads during a pending cloud write when browser storage is available. If cloud loading fails, startup waits and retries to avoid overwriting progress. Existing losses cannot be reconstructed from a zero balance alone.
 - Reduced music, UI and machine levels, softened loop transitions and limited overlapping effects. The portal rating was changed to 6+ by moderation. It is managed in the Yandex draft.
 - Audio review used the supplied recordings and source clip levels. The resulting in-game mix still needs a listening check.
-- No gameplay tests, WebGL build or publication were requested or performed.
+- The requested release uses the Yandex Games WebGL template for desktop and mobile browsers. Use the existing platform menu and verify the resulting archive in `Builds`. No gameplay tests or publication were requested.
 - Pending verification in a Yandex draft includes completed, skipped and failed ads, an immediate refresh after earning coins and after a purchase, and a reload with an existing cloud save.

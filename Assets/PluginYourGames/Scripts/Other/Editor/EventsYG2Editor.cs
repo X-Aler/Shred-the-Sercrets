@@ -17,7 +17,7 @@ namespace YG.EditorScr
         protected virtual void OnEnable()
         {
 #if RU_YG2
-            m_AddButonContent = EditorGUIUtility.TrTextContent("�������� ����� ��� �������");
+            m_AddButonContent = EditorGUIUtility.TrTextContent("Добавить новый тип события");
 #else
             m_AddButonContent = EditorGUIUtility.TrTextContent("Add New Event Type");
 #endif
@@ -172,5 +172,4 @@ namespace YG.EditorScr
         }
     }
 }
-
 #endif

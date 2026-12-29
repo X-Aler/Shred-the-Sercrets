@@ -1,5 +1,5 @@
 #if UNITY_EDITOR
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 

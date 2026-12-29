@@ -66,7 +66,8 @@ public class Crank : MonoBehaviour
 
     public void StartDrag()
     {
-        AudioManager.Instance.PlayLoopingSound(AudioManager.Instance.crankSound, 1);
+        if (isDragging) return;
+        AudioManager.Instance.PlayLoopingSound(AudioManager.Instance.crankSound, 0.45f);
         isDragging = true;
         previousAngle = GetMouseAngle();
     }

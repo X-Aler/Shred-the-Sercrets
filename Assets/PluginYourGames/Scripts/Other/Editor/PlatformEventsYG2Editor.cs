@@ -24,7 +24,7 @@ namespace YG.EditorScr
             unityEvents = serializedObject.FindProperty("platformAction");
             executeMode = serializedObject.FindProperty("executeMode");
 #if RU_YG2
-            m_AddButonContent = EditorGUIUtility.TrTextContent("�������� ���������");
+            m_AddButonContent = EditorGUIUtility.TrTextContent("Добавить платформу");
 #else
             m_AddButonContent = EditorGUIUtility.TrTextContent("Add platform");
 #endif
@@ -82,26 +82,26 @@ namespace YG.EditorScr
 
             string descript;
 #if RU_YG2
-            descript = "������ ��������� ��������";
+            descript = "Список выбранных платформ";
 #else
             descript = "List of selected platforms";
 #endif
             EditorGUILayout.PropertyField(platforms, new GUIContent(descript), true);
             EditorGUILayout.Space(10);
 #if RU_YG2
-            descript = "������ ����������";
+            descript = "Способ выполнения";
 #else
             descript = "Execution mede";
 #endif
             EditorGUILayout.PropertyField(executeMode, new GUIContent(descript), true);
 #if RU_YG2
-            descript = "������� (����� ���������)";
+            descript = "Триггер (когда выполнить)";
 #else
             descript = "Trigger (when to Execute)";
 #endif
             EditorGUILayout.PropertyField(whenToEvent, new GUIContent(descript), true);
 #if RU_YG2
-            descript = "���������:";
+            descript = "Выполнить:";
 #else
             descript = "To perform:";
 #endif
@@ -117,7 +117,7 @@ namespace YG.EditorScr
                 if (targetObject.name == ((PlatformEventsYG2)target).gameObject.name && methodName == "DeactivateGameObject")
                 {
 #if RU_YG2
-                    descript = "�� ��������� �������� ����� ����������� �������";
+                    descript = "По умолчанию привязан метод деактивации объекта";
 #else
                     descript = "By default, the deactivation method of object is linked";
 #endif
@@ -178,5 +178,4 @@ namespace YG.EditorScr
         }
     }
 }
-
 #endif

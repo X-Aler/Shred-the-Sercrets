@@ -1,5 +1,5 @@
 #if UNITY_EDITOR
-﻿using System;
+using System;
 using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -202,5 +202,4 @@ namespace YG.EditorScr
         }
     }
 }
-
 #endif

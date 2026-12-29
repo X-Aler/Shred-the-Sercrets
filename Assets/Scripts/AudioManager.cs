@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,8 +10,18 @@ public class AudioManager : MonoBehaviour
     [Tooltip("Единый источник для коротких звуков (клики)")]
     [SerializeField] private AudioSource sfxSource;
 
-    // Словарь: Ключ - сам звук (AudioClip), Значение - компонент AudioSource, который его играет
-    private readonly Dictionary<AudioClip, AudioSource> loopingSources = new();
+    private const float FadeSeconds = 0.15f;
+    private const float RepeatDelay = 0.12f;
+
+    private sealed class Loop
+    {
+        public AudioSource Source;
+        public Coroutine Fade;
+        public int Users;
+    }
+
+    private readonly Dictionary<AudioClip, Loop> _loops = new();
+    private readonly Dictionary<AudioClip, float> _lastPlayTimes = new();
 
     [SerializeField] public AudioClip buttonSound;
     [SerializeField] public AudioClip buySound;
@@ -32,7 +43,7 @@ public class AudioManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        PlayLoopingSound(OST, 0.15f);
+        PlayLoopingSound(OST, 0.1f);
     }
 
     /// <summary>
@@ -40,10 +51,14 @@ public class AudioManager : MonoBehaviour
     /// </summary>
     public void PlaySFX(AudioClip clip)
     {
-        if (clip != null && sfxSource != null)
-        {
-            sfxSource.PlayOneShot(clip);
-        }
+        if (clip == null || sfxSource == null) return;
+
+        float now = Time.unscaledTime;
+        if (_lastPlayTimes.TryGetValue(clip, out float last) && now - last < RepeatDelay) return;
+        _lastPlayTimes[clip] = now;
+
+        float volume = clip == buttonSound || clip == buySound ? 0.2f : 0.5f;
+        sfxSource.PlayOneShot(clip, volume);
     }
 
     /// <summary>
@@ -53,21 +68,23 @@ public class AudioManager : MonoBehaviour
     {
         if (clip == null) return;
 
-        if (!loopingSources.TryGetValue(clip, out AudioSource source) || source == null)
+        if (!_loops.TryGetValue(clip, out Loop loop))
         {
-            source = gameObject.AddComponent<AudioSource>();
+            var source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
-            loopingSources[clip] = source;
+            source.clip = clip;
+            source.loop = true;
+            source.volume = 0f;
+            loop = new Loop { Source = source };
+            _loops.Add(clip, loop);
         }
 
-        if (source.isPlaying)
-            return;
-
-        source.clip = clip;
-        source.loop = true;
-        source.volume = volume;
-        source.Play();
+        // All active shredders share one voice, regardless of how many are running.
+        loop.Users++;
+        if (loop.Users > 1) return;
+        if (!loop.Source.isPlaying) loop.Source.Play();
+        FadeTo(loop, volume);
     }
 
     /// <summary>
@@ -75,9 +92,28 @@ public class AudioManager : MonoBehaviour
     /// </summary>
     public void StopLoopingSound(AudioClip clip)
     {
-        if (clip == null) return;
+        if (clip == null || !_loops.TryGetValue(clip, out Loop loop) || loop.Users == 0) return;
+        loop.Users--;
+        if (loop.Users == 0) FadeTo(loop, 0f);
+    }
 
-        if (loopingSources.TryGetValue(clip, out AudioSource source) && source != null)
-            source.Stop();
+    private void FadeTo(Loop loop, float volume)
+    {
+        if (loop.Fade != null) StopCoroutine(loop.Fade);
+        loop.Fade = StartCoroutine(FadeVolume(loop, volume));
+    }
+
+    private IEnumerator FadeVolume(Loop loop, float target)
+    {
+        float start = loop.Source.volume;
+        for (float elapsed = 0f; elapsed < FadeSeconds; elapsed += Time.deltaTime)
+        {
+            loop.Source.volume = Mathf.SmoothStep(start, target, elapsed / FadeSeconds);
+            yield return null;
+        }
+
+        loop.Source.volume = target;
+        if (target == 0f) loop.Source.Stop();
+        loop.Fade = null;
     }
 }

@@ -29,6 +29,7 @@ public class Coin : MonoBehaviour
     {
         yield return new WaitForSeconds(time);
         GameServices.Instance.MoneyManager.AddBalance(1);
+        SaveManager.SaveAllData();
         Destroy(gameObject);
     }
 }

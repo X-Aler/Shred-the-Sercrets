@@ -82,7 +82,7 @@ public class Shradder : MonoBehaviour
 
         float workDuration = GetCurrentWorkDuration();
 
-        AudioManager.Instance.PlayLoopingSound(AudioManager.Instance.ShradderSound, 2);
+        AudioManager.Instance.PlayLoopingSound(AudioManager.Instance.ShradderSound, 0.28f);
 
         yield return Tween.Position(list, startPoint.position, endPoint.position, duration: workDuration, ease: Ease.InSine);
 
